@@ -38,17 +38,6 @@ export function useDimensions(ref: RefObject<HTMLElement | SVGElement | null>): 
   return dimensions;
 }
 
-export function RideSection() {
-  return (
-    <section className="ride-section" aria-labelledby="ride-title">
-      <div className="ride-stage">
-        <h2 id="ride-title" className="ride-title">Хочешь, чтобы я тебя прокатил?</h2>
-        <p className="ride-hint">листай вниз</p>
-      </div>
-    </section>
-  );
-}
-
 function FlipText({ text }: { text: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
   const [inView, setInView] = useState(false);
@@ -168,51 +157,35 @@ function MessageComposer() {
 
 export function WriteSection() {
   return (
-    <section className="write-section">
-      <div className="write-inner">
-        <FlipText text="Напиши мне!" />
-        <MessageComposer />
-      </div>
-    </section>
+    <div className="write-inner">
+      <FlipText text="Напиши мне!" />
+      <MessageComposer />
+    </div>
   );
 }
 
-// One continuous line, sticky in the viewport: starts under the first heading,
-// loops around it, sweeps down, then rises to a tip just above "Напиши мне!"
-// as that heading arrives at the centre. Coordinates are viewport fractions.
-export function AfterPortal() {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const stickyRef = useRef<HTMLDivElement>(null);
-  const pathRef = useRef<SVGPathElement>(null);
-  const { width, height } = useDimensions(stickyRef);
+// Faithful port of the reference (Skiper19): 350svh section, heading at the top in normal flow,
+// the long stroke anchored to the heading (right:-40%, overflow visible) drawing from
+// pathLength 0.5->1 over the section scroll, then the next text block 200svh below.
+const LINE_PATH =
+  'M876.605 394.131C788.982 335.917 696.198 358.139 691.836 416.303C685.453 501.424 853.722 498.43 941.95 409.714C1016.1 335.156 1008.64 186.907 906.167 142.846C807.014 100.212 712.699 198.494 789.049 245.127C889.053 306.207 986.062 116.979 840.548 43.3233C743.932 -5.58141 678.027 57.1682 672.279 112.188C666.53 167.208 712.538 172.943 736.353 163.088C760.167 153.234 764.14 120.924 746.651 93.3868C717.461 47.4252 638.894 77.8642 601.018 116.979C568.164 150.908 557 201.079 576.467 246.924C593.342 286.664 630.24 310.55 671.68 302.614C756.114 286.446 729.747 206.546 681.86 186.442C630.54 164.898 492 209.318 495.026 287.644C496.837 334.494 518.402 366.466 582.455 367.287C680.013 368.538 771.538 299.456 898.634 292.434C1007.02 286.446 1192.67 309.384 1242.36 382.258C1266.99 418.39 1273.65 443.108 1247.75 474.477C1217.32 511.33 1149.4 511.259 1096.84 466.093C1044.29 420.928 1029.14 380.576 1033.97 324.172C1038.31 273.428 1069.55 228.986 1117.2 216.384C1152.2 207.128 1188.29 213.629 1194.45 245.127C1201.49 281.062 1132.22 280.104 1100.44 272.673C1065.32 264.464 1044.22 234.837 1032.77 201.413C1019.29 162.061 1029.71 131.126 1056.44 100.965C1086.19 67.4032 1143.96 54.5526 1175.78 86.1513C1207.02 117.17 1186.81 143.379 1156.22 166.691C1112.57 199.959 1052.57 186.238 999.784 155.164C957.312 130.164 899.171 63.7054 931.284 26.3214C952.068 2.12513 996.288 3.87363 1007.22 43.58C1018.15 83.2749 1003.56 122.644 975.969 163.376C948.377 204.107 907.272 255.122 913.558 321.045C919.727 385.734 990.968 497.068 1063.84 503.35C1111.46 507.456 1166.79 511.984 1175.68 464.527C1191.52 379.956 1101.26 334.985 1030.29 377.017C971.109 412.064 956.297 483.647 953.797 561.655C947.587 755.413 1197.56 941.828 936.039 1140.66C745.771 1285.32 321.926 950.737 134.536 1202.19C-6.68295 1391.68 -53.4837 1655.38 131.935 1760.5C478.381 1956.91 1124.19 1515 1201.28 1997.83C1273.66 2451.23 100.805 1864.7 303.794 2668.89';
 
-  const d = useMemo(() => {
-    if (!width || !height) return '';
-    const pt = (x: number, y: number) => `${(x * width).toFixed(1)} ${(y * height).toFixed(1)}`;
-    return [
-      `M${pt(0.66, 0.4)}`,
-      `C${pt(0.8, 0.3)} ${pt(0.92, 0.36)} ${pt(0.9, 0.48)}`,
-      `C${pt(0.88, 0.6)} ${pt(0.7, 0.64)} ${pt(0.66, 0.74)}`,
-      `C${pt(0.62, 0.84)} ${pt(0.78, 0.9)} ${pt(0.86, 0.99)}`,
-      `C${pt(0.88, 0.7)} ${pt(0.66, 0.52)} ${pt(0.52, 0.4)}`,
-    ].join('');
-  }, [width, height]);
+export function AfterPortal() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
 
   useEffect(() => {
-    const wrap = wrapRef.current!;
-    const p = pathRef.current;
-    if (!p || !width) return;
+    const section = sectionRef.current!;
+    const p = pathRef.current!;
     const len = p.getTotalLength();
     p.style.strokeDasharray = String(len);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
     const update = () => {
       raf = 0;
-      if (reduced) { p.style.strokeDashoffset = '0'; return; }
-      const total = wrap.offsetHeight - innerHeight;
-      const progress = total > 0 ? Math.min(1, Math.max(0, -wrap.getBoundingClientRect().top / total)) : 0;
-      // Finish drawing slightly before the page bottom, so the tip lands as the heading centres.
-      const drawn = Math.min(1, progress / 0.92);
+      const total = section.offsetHeight - innerHeight;
+      const progress = total > 0 ? Math.min(1, Math.max(0, -section.getBoundingClientRect().top / total)) : 0;
+      const drawn = reduced ? 1 : 0.5 + 0.5 * progress;
       p.style.strokeDashoffset = String(len * (1 - drawn));
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
@@ -220,19 +193,20 @@ export function AfterPortal() {
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', onScroll);
     return () => { cancelAnimationFrame(raf); removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); };
-  }, [width, height]);
+  }, []);
 
   return (
-    <div className="after-portal" ref={wrapRef}>
-      <div className="line-sticky" ref={stickyRef}>
-        {width > 0 && (
-          <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
-            <path ref={pathRef} d={d} stroke="#C2F84F" strokeWidth="6" strokeLinecap="round" fill="none" />
-          </svg>
-        )}
+    <section ref={sectionRef} className="ride-section" aria-labelledby="ride-title">
+      <div className="ride-head">
+        <h2 id="ride-title" className="ride-title">Хочешь, чтобы я тебя прокатил?</h2>
+        <p className="ride-hint">листай вниз</p>
+        <svg className="ride-line" viewBox="0 0 1278 2319" fill="none" aria-hidden="true">
+          <path ref={pathRef} d={LINE_PATH} stroke="#C2F84F" strokeWidth="20" strokeLinecap="round" />
+        </svg>
       </div>
-      <RideSection />
-      <WriteSection />
-    </div>
+      <div className="write-block">
+        <WriteSection />
+      </div>
+    </section>
   );
 }

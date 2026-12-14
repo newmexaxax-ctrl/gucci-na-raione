@@ -135,23 +135,20 @@ button { font: inherit; }
 }
 
 /* Sections after the portal: scrollable, light background, scroll-drawn line, flip text */
-.ride-section { position: relative; height: 300svh; background: #fafdee; color: #1f3a4b; }
-.ride-stage { position: sticky; z-index: 1; top: 0; height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 20px; overflow: hidden; }
+.ride-section { position: relative; height: 350svh; overflow: hidden; background: #fafdee; color: #1f3a4b; }
+.ride-head { position: relative; width: fit-content; margin: 10.5rem auto 0; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; text-align: center; padding: 0 20px; }
 .ride-title { position: relative; z-index: 1; margin: 0; max-width: 12ch; font-size: clamp(2.6rem, 9vw, 8.5rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.02; }
-.ride-hint { position: relative; z-index: 1; margin-top: 1.4rem; font-size: 1rem; font-weight: 600; opacity: .65; }
-.after-portal { position: relative; }
-.line-sticky { position: sticky; top: 0; z-index: 0; height: 100svh; margin-bottom: -100svh; overflow: hidden; pointer-events: none; }
-.line-sticky svg { display: block; width: 100%; height: 100%; }
+.ride-hint { position: relative; z-index: 1; margin: 0; font-size: 1rem; font-weight: 600; opacity: .65; }
+.ride-line { position: absolute; right: -40%; top: 0; z-index: 0; width: min(1278px, 175vw); height: auto; overflow: visible; pointer-events: none; }
 /* Hidden until JS sets the real dash values, so no full-line flash on mount/resize */
-.line-sticky path { stroke-dasharray: 100000; stroke-dashoffset: 100000; }
-.write-section { display: grid; place-items: center; min-height: 100svh; padding: 80px 20px; background: #fafdee; color: #1f3a4b; }
+.ride-line path { stroke-dasharray: 100000; stroke-dashoffset: 100000; }
+.write-block { display: flex; justify-content: center; margin-top: 200svh; padding: 0 20px 48px; }
 .flip-text { margin: 0; font-size: clamp(3rem, 11vw, 10rem); font-weight: 800; letter-spacing: -.04em; line-height: 1; text-align: center; }
 .flip-piece { display: inline-block; opacity: 0; backface-visibility: hidden; transform-origin: 50% 50% -0.5em; }
 .flip-text.is-inview .flip-piece { animation: flip-in .8s cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes flip-in { from { opacity: 0; transform: perspective(600px) rotateX(-90deg); } to { opacity: 1; transform: perspective(600px) rotateX(0deg); } }
 
 /* Message composer under "Напиши мне!" */
-.write-section { overflow-x: clip; }
 .write-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: clamp(28px, 6vh, 56px); width: min(680px, 100%); }
 .msg-wrap { position: relative; width: 100%; }
 .msg-card { position: relative; z-index: 1; width: 100%; padding: clamp(16px, 3vw, 24px); border: 1px solid #1f3a4b1f; border-radius: 28px; background: #fff; box-shadow: 0 24px 60px #1f3a4b17; text-align: left; }
